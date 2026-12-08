@@ -5,21 +5,23 @@ use crate::ui;
 use anyhow::{Context, Result};
 use owo_colors::OwoColorize;
 
-pub fn execute(library: &str) -> Result<()> {
+pub fn execute(libraries: &[String]) -> Result<()> {
     let cwd = std::env::current_dir().context("failed to determine current working directory")?;
     let root = find_project_root(&cwd)?;
     let mut manifest = Manifest::load(&root)?;
 
-    if manifest.dependencies.remove(library).is_none() {
-        return Err(ScrapError::DependencyNotFound {
-            name: library.to_string(),
+    for library in libraries {
+        if manifest.dependencies.remove(library).is_none() {
+            return Err(ScrapError::DependencyNotFound {
+                name: library.clone(),
+            }
+            .into());
         }
-        .into());
+
+        deps::remove_cloned(&root, library)?;
+        ui::success(&format!("Removed {}", library.cyan().bold()));
     }
 
-    deps::remove_cloned(&root, library)?;
     manifest.save(&root)?;
-
-    ui::success(&format!("Removed {}", library.cyan().bold()));
     Ok(())
 }

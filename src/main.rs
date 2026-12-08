@@ -27,19 +27,19 @@ fn run() -> Result<()> {
     match cli.command {
         Commands::New { name } => commands::new::execute(&name),
         Commands::Add {
-            library,
+            libraries,
             git,
             tag,
             include,
             refresh,
         } => commands::add::execute(
-            &library,
+            &libraries,
             git.as_deref(),
             tag.as_deref(),
             include.as_deref(),
             refresh,
         ),
-        Commands::Remove { library } => commands::remove::execute(&library),
+        Commands::Remove { libraries } => commands::remove::execute(&libraries),
         Commands::Build => commands::build::execute(),
         Commands::Run => commands::run::execute(),
         Commands::Set { key, value } => commands::set::execute(&key, &value),

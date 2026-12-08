@@ -81,9 +81,9 @@ scrap run
 | Command | Description |
 | :--- | :--- |
 | `scrap new <name>` | Create a new C++ project (`scrap.toml`, `src/main.cpp`, `.scrap/`) |
-| `scrap add <library>` | Add a built-in library (`fmt`, `nlohmann_json`, `spdlog`) |
+| `scrap add <library>...` | Add one or more libraries from the `junkyard` index |
 | `scrap add <name> --git <url>` | Add any Git-hosted C++ library (with optional `--tag` and `--include`) |
-| `scrap remove <library>` | Remove a dependency from `scrap.toml` and `.scrap/deps/` |
+| `scrap remove <library>...` | Remove one or more dependencies from `scrap.toml` and `.scrap/deps/` |
 | `scrap build` | Compile all sources in `src/` directly with `g++` or `clang++` |
 | `scrap run` | Build and run the project binary |
 | `scrap set <key> <value>` | Update any `[package]` or `[settings]` value in `scrap.toml` |

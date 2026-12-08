@@ -31,12 +31,13 @@ pub enum Commands {
         name: String,
     },
 
-    /// Add a dependency to scrap.toml
+    /// Add one or more dependencies to scrap.toml
     Add {
-        /// Library name (e.g. fmt, nlohmann_json, spdlog, or a custom name with --git)
-        library: String,
+        /// Library name(s) (e.g. fmt nlohmann_json spdlog, or a custom name with --git)
+        #[arg(required = true)]
+        libraries: Vec<String>,
 
-        /// Custom Git repository URL
+        /// Custom Git repository URL (single library only)
         #[arg(long)]
         git: Option<String>,
 
@@ -53,10 +54,11 @@ pub enum Commands {
         refresh: bool,
     },
 
-    /// Remove a dependency from scrap.toml
+    /// Remove one or more dependencies from scrap.toml
     Remove {
-        /// Library name to remove
-        library: String,
+        /// Library name(s) to remove
+        #[arg(required = true)]
+        libraries: Vec<String>,
     },
 
     /// Compile the current project

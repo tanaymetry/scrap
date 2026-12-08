@@ -1,21 +1,26 @@
 use crate::config::{DependencySpec, Manifest, find_project_root};
 use crate::deps;
 use crate::ui;
-use anyhow::{Context, Result};
+use anyhow::{Context, Result, bail};
 use owo_colors::OwoColorize;
 
 pub fn execute(
-    library: &str,
+    libraries: &[String],
     git: Option<&str>,
     tag: Option<&str>,
     include: Option<&str>,
     refresh: bool,
 ) -> Result<()> {
+    if git.is_some() && libraries.len() > 1 {
+        bail!("'--git' can only be used with a single library name");
+    }
+
     let cwd = std::env::current_dir().context("failed to determine current working directory")?;
     let root = find_project_root(&cwd)?;
     let mut manifest = Manifest::load(&root)?;
 
     if let Some(git_url) = git {
+        let library = &libraries[0];
         let label = match tag {
             Some(t) => format!("Fetching {} ({} @ {})...", library, git_url, t),
             None => format!("Fetching {} ({})...", library, git_url),
@@ -25,7 +30,7 @@ pub fn execute(
         pb.finish_and_clear();
 
         manifest.dependencies.insert(
-            library.to_string(),
+            library.clone(),
             DependencySpec::Git {
                 git: git_url.to_string(),
                 tag: tag.map(ToString::to_string),
@@ -42,30 +47,33 @@ pub fn execute(
         return Ok(());
     }
 
-    let pb = ui::spinner(&format!("Looking up '{}' in junkyard...", library));
-    let entry = deps::lookup_junkyard(library, refresh)?;
-    let resolved_tag = tag
-        .map(ToString::to_string)
-        .or_else(|| match manifest.dependencies.get(&entry.name) {
-            Some(DependencySpec::Version(v)) => Some(v.clone()),
-            _ => None,
-        })
-        .unwrap_or_else(|| entry.default_tag.clone());
+    for library in libraries {
+        let pb = ui::spinner(&format!("Looking up '{}' in junkyard...", library));
+        let entry = deps::lookup_junkyard(library, refresh)?;
+        let resolved_tag = tag
+            .map(ToString::to_string)
+            .or_else(|| match manifest.dependencies.get(&entry.name) {
+                Some(DependencySpec::Version(v)) => Some(v.clone()),
+                _ => None,
+            })
+            .unwrap_or_else(|| entry.default_tag.clone());
 
-    pb.set_message(format!("Fetching {} ({})...", entry.name, resolved_tag));
-    deps::ensure_cloned_git(&root, &entry.name, &entry.git, Some(&resolved_tag))?;
-    pb.finish_and_clear();
+        pb.set_message(format!("Fetching {} ({})...", entry.name, resolved_tag));
+        deps::ensure_cloned_git(&root, &entry.name, &entry.git, Some(&resolved_tag))?;
+        pb.finish_and_clear();
 
-    manifest.dependencies.insert(
-        entry.name.clone(),
-        DependencySpec::Version(resolved_tag.clone()),
-    );
+        manifest.dependencies.insert(
+            entry.name.clone(),
+            DependencySpec::Version(resolved_tag.clone()),
+        );
+
+        ui::success(&format!(
+            "Added {} {}",
+            entry.name.cyan().bold(),
+            resolved_tag.dimmed()
+        ));
+    }
+
     manifest.save(&root)?;
-
-    ui::success(&format!(
-        "Added {} {}",
-        entry.name.cyan().bold(),
-        resolved_tag.dimmed()
-    ));
     Ok(())
 }
