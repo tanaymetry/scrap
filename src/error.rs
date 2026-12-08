@@ -32,8 +32,8 @@ pub enum ScrapError {
     #[error("compilation failed (exit code {code})")]
     BuildFailed { code: i32 },
 
-    #[error("unknown library '{name}'. Built-in libraries: {available}")]
-    UnknownDependency { name: String, available: String },
+    #[error("library '{name}' was not found in the junkyard index (use `scrap add {name} --git <url>` for custom repos)")]
+    UnknownDependency { name: String },
 
     #[error("dependency '{name}' is not in scrap.toml")]
     DependencyNotFound { name: String },

@@ -134,13 +134,16 @@ scrap set verbose true
 
 ---
 
-## Built-in Libraries [incremental]
+## The Junkyard (Library Index)
 
-| Name | Repository | Default Tag |
-| :--- | :--- | :--- |
-| `fmt` | `https://github.com/fmtlib/fmt.git` | `11.0.2` |
-| `nlohmann_json` | `https://github.com/nlohmann/json.git` | `v3.11.3` |
-| `spdlog` | `https://github.com/gabime/spdlog.git` | `v1.14.1` |
+Scrap resolves named libraries (`scrap add fmt`) from the dedicated **`junkyard`** branch using a **Cargo-style sharded sparse index**—only the single `.toml` file for the requested library is fetched and cached locally in `~/.scrap/junkyard/`, so lookup stays `O(1)` regardless of how large the index grows.
+
+- `1/<name>.toml` (1-char names)
+- `2/<name>.toml` (2-char names)
+- `3/<c1>/<name>.toml` (3-char names, e.g. `3/f/fmt.toml`)
+- `<c1c2>/<c3c4>/<name>.toml` (4+ char names, e.g. `nl/oh/nlohmann_json.toml`)
+
+Use `--refresh` to re-fetch metadata from the `junkyard` branch, or set `SCRAP_JUNKYARD_URL` to point to a custom index mirror.
 
 ---
 

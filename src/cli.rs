@@ -47,6 +47,10 @@ pub enum Commands {
         /// Relative include directory inside the repository (defaults to 'include' or root)
         #[arg(long)]
         include: Option<String>,
+
+        /// Re-fetch library metadata from the junkyard branch instead of using local cache
+        #[arg(long)]
+        refresh: bool,
     },
 
     /// Remove a dependency from scrap.toml

@@ -9,6 +9,7 @@ pub fn execute(
     git: Option<&str>,
     tag: Option<&str>,
     include: Option<&str>,
+    refresh: bool,
 ) -> Result<()> {
     let cwd = std::env::current_dir().context("failed to determine current working directory")?;
     let root = find_project_root(&cwd)?;
@@ -41,28 +42,29 @@ pub fn execute(
         return Ok(());
     }
 
-    let spec = deps::lookup_library(library)?;
+    let pb = ui::spinner(&format!("Looking up '{}' in junkyard...", library));
+    let entry = deps::lookup_junkyard(library, refresh)?;
     let resolved_tag = tag
         .map(ToString::to_string)
-        .or_else(|| match manifest.dependencies.get(spec.name) {
+        .or_else(|| match manifest.dependencies.get(&entry.name) {
             Some(DependencySpec::Version(v)) => Some(v.clone()),
             _ => None,
         })
-        .unwrap_or_else(|| spec.default_tag.to_string());
+        .unwrap_or_else(|| entry.default_tag.clone());
 
-    let pb = ui::spinner(&format!("Fetching {} ({})...", spec.name, resolved_tag));
-    deps::ensure_cloned_git(&root, spec.name, spec.git_url, Some(&resolved_tag))?;
+    pb.set_message(format!("Fetching {} ({})...", entry.name, resolved_tag));
+    deps::ensure_cloned_git(&root, &entry.name, &entry.git, Some(&resolved_tag))?;
     pb.finish_and_clear();
 
     manifest.dependencies.insert(
-        spec.name.to_string(),
+        entry.name.clone(),
         DependencySpec::Version(resolved_tag.clone()),
     );
     manifest.save(&root)?;
 
     ui::success(&format!(
         "Added {} {}",
-        spec.name.cyan().bold(),
+        entry.name.cyan().bold(),
         resolved_tag.dimmed()
     ));
     Ok(())

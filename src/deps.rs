@@ -1,62 +1,119 @@
 use crate::config::DependencySpec;
 use crate::error::ScrapError;
 use anyhow::{Context, Result};
+use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
-/// Built-in library specification mapping a friendly name to a Git repository.
-#[derive(Debug, Clone, Copy)]
-pub struct LibrarySpec {
-    pub name: &'static str,
-    pub git_url: &'static str,
-    pub default_tag: &'static str,
-    pub include_subdir: &'static str,
-    pub source_files: &'static [&'static str],
+const DEFAULT_JUNKYARD_BASE_URL: &str =
+    "https://raw.githubusercontent.com/tanaymetry/scrap/junkyard/index";
+
+/// Metadata for a single library stored on the `junkyard` branch.
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct JunkyardEntry {
+    pub name: String,
+    pub git: String,
+    #[serde(rename = "default-tag")]
+    pub default_tag: String,
+    #[serde(default = "default_include_subdir")]
+    pub include: String,
+    #[serde(default)]
+    pub sources: Vec<String>,
 }
 
-const REGISTRY: &[LibrarySpec] = &[
-    LibrarySpec {
-        name: "fmt",
-        git_url: "https://github.com/fmtlib/fmt.git",
-        default_tag: "11.0.2",
-        include_subdir: "include",
-        source_files: &["src/format.cc", "src/os.cc"],
-    },
-    LibrarySpec {
-        name: "nlohmann_json",
-        git_url: "https://github.com/nlohmann/json.git",
-        default_tag: "v3.11.3",
-        include_subdir: "include",
-        source_files: &[],
-    },
-    LibrarySpec {
-        name: "spdlog",
-        git_url: "https://github.com/gabime/spdlog.git",
-        default_tag: "v1.14.1",
-        include_subdir: "include",
-        source_files: &[],
-    },
-];
+fn default_include_subdir() -> String {
+    "include".to_string()
+}
 
-/// Look up a built-in library by name.
-pub fn lookup_library(name: &str) -> Result<&'static LibrarySpec> {
-    REGISTRY
-        .iter()
-        .find(|spec| spec.name == name)
-        .ok_or_else(|| {
-            let available = REGISTRY
-                .iter()
-                .map(|s| s.name)
-                .collect::<Vec<_>>()
-                .join(", ");
-            ScrapError::UnknownDependency {
-                name: name.to_string(),
-                available,
-            }
-            .into()
-        })
+/// Compute Cargo-style sharded relative path for a library name in the sparse index.
+///
+/// - 1 char:  `1/<name>.toml`
+/// - 2 chars: `2/<name>.toml`
+/// - 3 chars: `3/<c1>/<name>.toml`
+/// - 4+ chars: `<c1c2>/<c3c4>/<name>.toml`
+pub fn index_rel_path(name: &str) -> PathBuf {
+    let lower = name.to_ascii_lowercase();
+    let len = lower.len();
+    match len {
+        0 => PathBuf::from("0.toml"),
+        1 => PathBuf::from("1").join(format!("{lower}.toml")),
+        2 => PathBuf::from("2").join(format!("{lower}.toml")),
+        3 => PathBuf::from("3")
+            .join(&lower[0..1])
+            .join(format!("{lower}.toml")),
+        _ => PathBuf::from(&lower[0..2])
+            .join(&lower[2..4])
+            .join(format!("{lower}.toml")),
+    }
+}
+
+/// Global cache directory for junkyard index metadata (`~/.scrap/junkyard/index`).
+pub fn junkyard_cache_dir() -> Result<PathBuf> {
+    let home = std::env::var_os("USERPROFILE")
+        .or_else(|| std::env::var_os("HOME"))
+        .map(PathBuf::from)
+        .context("could not determine home directory for junkyard cache")?;
+    Ok(home.join(".scrap").join("junkyard").join("index"))
+}
+
+/// Look up a library in the sparse `junkyard` branch (cached locally under `~/.scrap/junkyard/`).
+pub fn lookup_junkyard(name: &str, refresh: bool) -> Result<JunkyardEntry> {
+    let cache_root = junkyard_cache_dir()?;
+    lookup_junkyard_with_cache(name, refresh, &cache_root, &junkyard_base_url())
+}
+
+fn junkyard_base_url() -> String {
+    std::env::var("SCRAP_JUNKYARD_URL")
+        .ok()
+        .filter(|s| !s.trim().is_empty())
+        .unwrap_or_else(|| DEFAULT_JUNKYARD_BASE_URL.to_string())
+}
+
+fn lookup_junkyard_with_cache(
+    name: &str,
+    refresh: bool,
+    cache_root: &Path,
+    base_url: &str,
+) -> Result<JunkyardEntry> {
+    let rel = index_rel_path(name);
+    let cached_file = cache_root.join(&rel);
+
+    if refresh || !cached_file.is_file() {
+        let rel_url = rel.to_string_lossy().replace('\\', "/");
+        let url = format!("{}/{}", base_url.trim_end_matches('/'), rel_url);
+        fetch_index_entry(&url, &cached_file, name)?;
+    }
+
+    let content = fs::read_to_string(&cached_file)
+        .with_context(|| format!("failed to read cached index '{}'", cached_file.display()))?;
+    let entry: JunkyardEntry = toml::from_str(&content)
+        .with_context(|| format!("invalid junkyard entry for '{name}'"))?;
+    Ok(entry)
+}
+
+fn fetch_index_entry(url: &str, dest: &Path, name: &str) -> Result<()> {
+    if let Some(parent) = dest.parent() {
+        fs::create_dir_all(parent)
+            .with_context(|| format!("failed to create cache dir '{}'", parent.display()))?;
+    }
+
+    let output = Command::new("curl")
+        .args(["-fsSL", url, "-o"])
+        .arg(dest)
+        .output()
+        .context("failed to execute 'curl' to fetch junkyard index")?;
+
+    if !output.status.success() {
+        let _ = fs::remove_file(dest);
+        return Err(ScrapError::UnknownDependency {
+            name: name.to_string(),
+        }
+        .into());
+    }
+
+    Ok(())
 }
 
 /// Directory where Scrap caches cloned dependencies for a project.
@@ -134,13 +191,13 @@ pub fn resolve_dependencies(
     for (name, dep) in dependencies {
         match dep {
             DependencySpec::Version(tag) => {
-                let spec = lookup_library(name)?;
-                let dep_root = ensure_cloned_git(project_root, spec.name, spec.git_url, Some(tag))?;
+                let entry = lookup_junkyard(name, false)?;
+                let dep_root = ensure_cloned_git(project_root, &entry.name, &entry.git, Some(tag))?;
                 resolved
                     .include_dirs
-                    .push(pick_include_dir(&dep_root, Some(spec.include_subdir)));
+                    .push(pick_include_dir(&dep_root, Some(&entry.include)));
 
-                for rel_src in spec.source_files {
+                for rel_src in &entry.sources {
                     let src_path = dep_root.join(rel_src);
                     if src_path.is_file() {
                         resolved.source_files.push(src_path);
@@ -179,24 +236,56 @@ mod tests {
     use super::*;
     use std::time::{SystemTime, UNIX_EPOCH};
 
-    #[test]
-    fn finds_builtin_libraries() {
-        assert_eq!(lookup_library("fmt").unwrap().default_tag, "11.0.2");
-        assert_eq!(
-            lookup_library("nlohmann_json").unwrap().default_tag,
-            "v3.11.3"
-        );
-        assert_eq!(lookup_library("spdlog").unwrap().default_tag, "v1.14.1");
-        assert!(lookup_library("unknown_lib").is_err());
-    }
-
-    #[test]
-    fn picks_preferred_or_default_include_dir() {
+    fn temp_dir(label: &str) -> PathBuf {
         let nanos = SystemTime::now()
             .duration_since(UNIX_EPOCH)
             .unwrap()
             .as_nanos();
-        let root = std::env::temp_dir().join(format!("scrap_inc_test_{nanos}"));
+        let dir = std::env::temp_dir().join(format!("scrap_deps_{label}_{nanos}"));
+        fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn shards_index_paths_like_cargo() {
+        assert_eq!(index_rel_path("a"), PathBuf::from("1/a.toml"));
+        assert_eq!(index_rel_path("ab"), PathBuf::from("2/ab.toml"));
+        assert_eq!(index_rel_path("fmt"), PathBuf::from("3/f/fmt.toml"));
+        assert_eq!(
+            index_rel_path("nlohmann_json"),
+            PathBuf::from("nl/oh/nlohmann_json.toml")
+        );
+        assert_eq!(index_rel_path("spdlog"), PathBuf::from("sp/dl/spdlog.toml"));
+    }
+
+    #[test]
+    fn reads_cached_junkyard_entry() {
+        let cache = temp_dir("cache");
+        let entry_path = cache.join(index_rel_path("fmt"));
+        fs::create_dir_all(entry_path.parent().unwrap()).unwrap();
+        fs::write(
+            &entry_path,
+            r#"
+name = "fmt"
+git = "https://github.com/fmtlib/fmt.git"
+default-tag = "11.0.2"
+include = "include"
+sources = ["src/format.cc", "src/os.cc"]
+"#,
+        )
+        .unwrap();
+
+        let entry = lookup_junkyard_with_cache("fmt", false, &cache, "https://invalid.local").unwrap();
+        assert_eq!(entry.name, "fmt");
+        assert_eq!(entry.default_tag, "11.0.2");
+        assert_eq!(entry.sources, vec!["src/format.cc", "src/os.cc"]);
+
+        fs::remove_dir_all(&cache).unwrap();
+    }
+
+    #[test]
+    fn picks_preferred_or_default_include_dir() {
+        let root = temp_dir("inc");
         let inc = root.join("include");
         fs::create_dir_all(&inc).unwrap();
 
