@@ -1,0 +1,4 @@
+﻿name = "nlohmann_json"
+git = "https://github.com/nlohmann/json.git"
+default-tag = "v3.11.3"
+include = "include"

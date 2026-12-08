@@ -1,0 +1,5 @@
+﻿name = "fmt"
+git = "https://github.com/fmtlib/fmt.git"
+default-tag = "11.0.2"
+include = "include"
+sources = ["src/format.cc", "src/os.cc"]
