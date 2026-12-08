@@ -136,14 +136,9 @@ scrap set verbose true
 
 ## The Junkyard (Library Index)
 
-Scrap resolves named libraries (`scrap add fmt`) from the dedicated **`junkyard`** branch using a **Cargo-style sharded sparse index**—only the single `.toml` file for the requested library is fetched and cached locally in `~/.scrap/junkyard/`, so lookup stays `O(1)` regardless of how large the index grows.
+Scrap resolves named libraries (`scrap add fmt`) from the dedicated **`junkyard`** branch is fetched and cached locally in `~/.scrap/junkyard/`.
 
-- `1/<name>.toml` (1-char names)
-- `2/<name>.toml` (2-char names)
-- `3/<c1>/<name>.toml` (3-char names, e.g. `3/f/fmt.toml`)
-- `<c1c2>/<c3c4>/<name>.toml` (4+ char names, e.g. `nl/oh/nlohmann_json.toml`)
-
-Use `--refresh` to re-fetch metadata from the `junkyard` branch, or set `SCRAP_JUNKYARD_URL` to point to a custom index mirror.
+Use `--refresh` to re-fetch metadata from the `junkyard` branch.
 
 ---
 
