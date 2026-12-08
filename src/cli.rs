@@ -1,0 +1,71 @@
+use clap::{Parser, Subcommand, builder::styling};
+
+/// Color styling for clap help output.
+fn cli_styles() -> styling::Styles {
+    styling::Styles::styled()
+        .header(styling::AnsiColor::Green.on_default() | styling::Effects::BOLD)
+        .usage(styling::AnsiColor::Green.on_default() | styling::Effects::BOLD)
+        .literal(styling::AnsiColor::Cyan.on_default() | styling::Effects::BOLD)
+        .placeholder(styling::AnsiColor::Yellow.on_default())
+}
+
+#[derive(Debug, Parser)]
+#[command(
+    name = "scrap",
+    version,
+    about = "A simple, fast, and scrappy C++ package manager",
+    long_about = None,
+    styles = cli_styles(),
+    arg_required_else_help = true
+)]
+pub struct Cli {
+    #[command(subcommand)]
+    pub command: Commands,
+}
+
+#[derive(Debug, Subcommand)]
+pub enum Commands {
+    /// Create a new C++ project
+    New {
+        /// Name of the project to create
+        name: String,
+    },
+
+    /// Add a dependency to scrap.toml
+    Add {
+        /// Library name (e.g. fmt, nlohmann_json, spdlog)
+        library: String,
+    },
+
+    /// Remove a dependency from scrap.toml
+    Remove {
+        /// Library name to remove
+        library: String,
+    },
+
+    /// Compile the current project
+    Build,
+
+    /// Build and run the current project
+    Run,
+
+    /// Set a configuration value in scrap.toml
+    Set {
+        /// Configuration key (e.g. cxx-standard, compiler, opt-level)
+        key: String,
+        /// Configuration value
+        value: String,
+    },
+
+    /// Get a configuration value from scrap.toml
+    Get {
+        /// Configuration key to read
+        key: String,
+    },
+
+    /// Show project status and configuration summary
+    Status,
+
+    /// Remove build artifacts and temporary files
+    Clean,
+}
