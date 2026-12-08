@@ -8,10 +8,23 @@ use std::path::{Path, PathBuf};
 pub const MANIFEST_FILE: &str = "scrap.toml";
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+#[serde(untagged)]
+pub enum DependencySpec {
+    Version(String),
+    Git {
+        git: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        tag: Option<String>,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        include: Option<String>,
+    },
+}
+
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Manifest {
     pub package: PackageConfig,
     #[serde(default)]
-    pub dependencies: BTreeMap<String, String>,
+    pub dependencies: BTreeMap<String, DependencySpec>,
     #[serde(default)]
     pub settings: SettingsConfig,
 }
@@ -268,5 +281,31 @@ target-dir = "target"
         assert!(m.set_key("cxx-standard", "c++98").is_err());
         assert!(m.set_key("warnings", "strict").is_err());
         assert!(m.set_key("verbose", "yes").is_err());
+    }
+
+    #[test]
+    fn parses_builtin_and_custom_git_dependencies() {
+        let raw = r#"
+[package]
+name = "demo"
+version = "0.1.0"
+
+[dependencies]
+fmt = "11.0.2"
+catch2 = { git = "https://github.com/catchorg/Catch2.git", tag = "v3.7.1", include = "src" }
+"#;
+        let parsed: Manifest = toml::from_str(raw).unwrap();
+        assert_eq!(
+            parsed.dependencies.get("fmt"),
+            Some(&DependencySpec::Version("11.0.2".to_string()))
+        );
+        assert_eq!(
+            parsed.dependencies.get("catch2"),
+            Some(&DependencySpec::Git {
+                git: "https://github.com/catchorg/Catch2.git".to_string(),
+                tag: Some("v3.7.1".to_string()),
+                include: Some("src".to_string()),
+            })
+        );
     }
 }

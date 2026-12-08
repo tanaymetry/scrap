@@ -1,4 +1,4 @@
-use crate::config::{Manifest, find_project_root};
+use crate::config::{DependencySpec, Manifest, find_project_root};
 use anyhow::{Context, Result};
 use owo_colors::OwoColorize;
 
@@ -27,8 +27,20 @@ pub fn execute() -> Result<()> {
         println!("  {:<15} {}", "dependencies:", "none".dimmed());
     } else {
         println!("  {}", "dependencies:".bold());
-        for (name, ver) in &manifest.dependencies {
-            println!("    - {} {}", name.cyan(), ver.dimmed());
+        for (name, dep) in &manifest.dependencies {
+            match dep {
+                DependencySpec::Version(ver) => {
+                    println!("    - {} {}", name.cyan(), ver.dimmed());
+                }
+                DependencySpec::Git { git, tag, .. } => {
+                    let tag_str = tag.as_deref().unwrap_or("default");
+                    println!(
+                        "    - {} {}",
+                        name.cyan(),
+                        format!("(git: {git} @ {tag_str})").dimmed()
+                    );
+                }
+            }
         }
     }
 
