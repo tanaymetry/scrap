@@ -1,34 +1,69 @@
-use crate::config::{Manifest, find_project_root};
+use crate::config::{DependencySpec, Manifest, find_project_root};
 use crate::deps;
 use crate::ui;
 use anyhow::{Context, Result};
 use owo_colors::OwoColorize;
 
-pub fn execute(library: &str) -> Result<()> {
+pub fn execute(
+    library: &str,
+    git: Option<&str>,
+    tag: Option<&str>,
+    include: Option<&str>,
+) -> Result<()> {
     let cwd = std::env::current_dir().context("failed to determine current working directory")?;
     let root = find_project_root(&cwd)?;
     let mut manifest = Manifest::load(&root)?;
 
+    if let Some(git_url) = git {
+        let label = match tag {
+            Some(t) => format!("Fetching {} ({} @ {})...", library, git_url, t),
+            None => format!("Fetching {} ({})...", library, git_url),
+        };
+        let pb = ui::spinner(&label);
+        deps::ensure_cloned_git(&root, library, git_url, tag)?;
+        pb.finish_and_clear();
+
+        manifest.dependencies.insert(
+            library.to_string(),
+            DependencySpec::Git {
+                git: git_url.to_string(),
+                tag: tag.map(ToString::to_string),
+                include: include.map(ToString::to_string),
+            },
+        );
+        manifest.save(&root)?;
+
+        ui::success(&format!(
+            "Added {} {}",
+            library.cyan().bold(),
+            format!("(git: {git_url})").dimmed()
+        ));
+        return Ok(());
+    }
+
     let spec = deps::lookup_library(library)?;
-    let tag = manifest
-        .dependencies
-        .get(spec.name)
-        .cloned()
+    let resolved_tag = tag
+        .map(ToString::to_string)
+        .or_else(|| match manifest.dependencies.get(spec.name) {
+            Some(DependencySpec::Version(v)) => Some(v.clone()),
+            _ => None,
+        })
         .unwrap_or_else(|| spec.default_tag.to_string());
 
-    let pb = ui::spinner(&format!("Fetching {} ({})...", spec.name, tag));
-    deps::ensure_cloned(&root, spec, &tag)?;
+    let pb = ui::spinner(&format!("Fetching {} ({})...", spec.name, resolved_tag));
+    deps::ensure_cloned_git(&root, spec.name, spec.git_url, Some(&resolved_tag))?;
     pb.finish_and_clear();
 
-    manifest
-        .dependencies
-        .insert(spec.name.to_string(), tag.clone());
+    manifest.dependencies.insert(
+        spec.name.to_string(),
+        DependencySpec::Version(resolved_tag.clone()),
+    );
     manifest.save(&root)?;
 
     ui::success(&format!(
         "Added {} {}",
         spec.name.cyan().bold(),
-        tag.dimmed()
+        resolved_tag.dimmed()
     ));
     Ok(())
 }

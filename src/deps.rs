@@ -1,3 +1,4 @@
+use crate::config::DependencySpec;
 use crate::error::ScrapError;
 use anyhow::{Context, Result};
 use std::collections::BTreeMap;
@@ -63,9 +64,14 @@ pub fn deps_dir(project_root: &Path) -> PathBuf {
     project_root.join(".scrap").join("deps")
 }
 
-/// Ensure a dependency is cloned into `.scrap/deps/<name>`.
-pub fn ensure_cloned(project_root: &Path, spec: &LibrarySpec, tag: &str) -> Result<PathBuf> {
-    let target = deps_dir(project_root).join(spec.name);
+/// Ensure a Git repository is cloned into `.scrap/deps/<name>`.
+pub fn ensure_cloned_git(
+    project_root: &Path,
+    name: &str,
+    git_url: &str,
+    tag: Option<&str>,
+) -> Result<PathBuf> {
+    let target = deps_dir(project_root).join(name);
     if target.exists() {
         return Ok(target);
     }
@@ -75,9 +81,14 @@ pub fn ensure_cloned(project_root: &Path, spec: &LibrarySpec, tag: &str) -> Resu
             .with_context(|| format!("failed to create '{}'", parent.display()))?;
     }
 
-    let output = Command::new("git")
-        .args(["clone", "--depth", "1", "--branch", tag, spec.git_url])
-        .arg(&target)
+    let mut cmd = Command::new("git");
+    cmd.args(["clone", "--depth", "1"]);
+    if let Some(t) = tag {
+        cmd.args(["--branch", t]);
+    }
+    cmd.arg(git_url).arg(&target);
+
+    let output = cmd
         .output()
         .context("failed to execute 'git'. Is Git installed and on your PATH?")?;
 
@@ -116,25 +127,31 @@ pub struct ResolvedDeps {
 /// Resolve include paths and any required source files for `dependencies`.
 pub fn resolve_dependencies(
     project_root: &Path,
-    dependencies: &BTreeMap<String, String>,
+    dependencies: &BTreeMap<String, DependencySpec>,
 ) -> Result<ResolvedDeps> {
     let mut resolved = ResolvedDeps::default();
 
-    for (name, tag) in dependencies {
-        let spec = lookup_library(name)?;
-        let dep_root = ensure_cloned(project_root, spec, tag)?;
+    for (name, dep) in dependencies {
+        match dep {
+            DependencySpec::Version(tag) => {
+                let spec = lookup_library(name)?;
+                let dep_root = ensure_cloned_git(project_root, spec.name, spec.git_url, Some(tag))?;
+                resolved
+                    .include_dirs
+                    .push(pick_include_dir(&dep_root, Some(spec.include_subdir)));
 
-        let include_dir = dep_root.join(spec.include_subdir);
-        if include_dir.is_dir() {
-            resolved.include_dirs.push(include_dir);
-        } else {
-            resolved.include_dirs.push(dep_root.clone());
-        }
-
-        for rel_src in spec.source_files {
-            let src_path = dep_root.join(rel_src);
-            if src_path.is_file() {
-                resolved.source_files.push(src_path);
+                for rel_src in spec.source_files {
+                    let src_path = dep_root.join(rel_src);
+                    if src_path.is_file() {
+                        resolved.source_files.push(src_path);
+                    }
+                }
+            }
+            DependencySpec::Git { git, tag, include } => {
+                let dep_root = ensure_cloned_git(project_root, name, git, tag.as_deref())?;
+                resolved
+                    .include_dirs
+                    .push(pick_include_dir(&dep_root, include.as_deref()));
             }
         }
     }
@@ -142,9 +159,25 @@ pub fn resolve_dependencies(
     Ok(resolved)
 }
 
+fn pick_include_dir(dep_root: &Path, preferred: Option<&str>) -> PathBuf {
+    if let Some(sub) = preferred {
+        let candidate = dep_root.join(sub);
+        if candidate.is_dir() {
+            return candidate;
+        }
+    } else {
+        let default_include = dep_root.join("include");
+        if default_include.is_dir() {
+            return default_include;
+        }
+    }
+    dep_root.to_path_buf()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::time::{SystemTime, UNIX_EPOCH};
 
     #[test]
     fn finds_builtin_libraries() {
@@ -155,5 +188,21 @@ mod tests {
         );
         assert_eq!(lookup_library("spdlog").unwrap().default_tag, "v1.14.1");
         assert!(lookup_library("unknown_lib").is_err());
+    }
+
+    #[test]
+    fn picks_preferred_or_default_include_dir() {
+        let nanos = SystemTime::now()
+            .duration_since(UNIX_EPOCH)
+            .unwrap()
+            .as_nanos();
+        let root = std::env::temp_dir().join(format!("scrap_inc_test_{nanos}"));
+        let inc = root.join("include");
+        fs::create_dir_all(&inc).unwrap();
+
+        assert_eq!(pick_include_dir(&root, None), inc);
+        assert_eq!(pick_include_dir(&root, Some("missing")), root);
+
+        fs::remove_dir_all(&root).unwrap();
     }
 }

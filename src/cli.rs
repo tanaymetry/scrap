@@ -33,8 +33,20 @@ pub enum Commands {
 
     /// Add a dependency to scrap.toml
     Add {
-        /// Library name (e.g. fmt, nlohmann_json, spdlog)
+        /// Library name (e.g. fmt, nlohmann_json, spdlog, or a custom name with --git)
         library: String,
+
+        /// Custom Git repository URL
+        #[arg(long)]
+        git: Option<String>,
+
+        /// Git tag or branch to check out
+        #[arg(long)]
+        tag: Option<String>,
+
+        /// Relative include directory inside the repository (defaults to 'include' or root)
+        #[arg(long)]
+        include: Option<String>,
     },
 
     /// Remove a dependency from scrap.toml
