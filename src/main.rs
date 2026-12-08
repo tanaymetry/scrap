@@ -1,5 +1,6 @@
 mod cli;
 mod commands;
+mod compile_db;
 mod compiler;
 mod config;
 mod deps;

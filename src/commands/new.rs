@@ -1,3 +1,5 @@
+use crate::compile_db;
+use crate::config::Manifest;
 use crate::error::ScrapError;
 use crate::ui;
 use anyhow::{Context, Result};
@@ -35,6 +37,10 @@ pub fn create_project(base_dir: &Path, name: &str) -> Result<()> {
     let main_cpp_path = src_dir.join("main.cpp");
     fs::write(&main_cpp_path, default_main_cpp(name))
         .with_context(|| format!("failed to write '{}'", main_cpp_path.display()))?;
+
+    if let Ok(manifest) = Manifest::load(&project_dir) {
+        let _ = compile_db::sync(&project_dir, &manifest, None);
+    }
 
     pb.finish_and_clear();
 

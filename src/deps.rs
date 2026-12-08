@@ -216,6 +216,34 @@ pub fn resolve_dependencies(
     Ok(resolved)
 }
 
+/// Collect include directories for already-cloned dependencies without triggering network calls.
+pub fn existing_include_dirs(
+    project_root: &Path,
+    dependencies: &BTreeMap<String, DependencySpec>,
+) -> Vec<PathBuf> {
+    let mut dirs = Vec::new();
+    let cache_root = junkyard_cache_dir().ok();
+
+    for (name, dep) in dependencies {
+        let dep_root = deps_dir(project_root).join(name);
+        if !dep_root.is_dir() {
+            continue;
+        }
+        let preferred = match dep {
+            DependencySpec::Git { include, .. } => include.as_deref().map(str::to_string),
+            DependencySpec::Version(_) => cache_root.as_ref().and_then(|c| {
+                let path = c.join(index_rel_path(name));
+                let raw = fs::read_to_string(path).ok()?;
+                let entry: JunkyardEntry = toml::from_str(&raw).ok()?;
+                Some(entry.include)
+            }),
+        };
+        dirs.push(pick_include_dir(&dep_root, preferred.as_deref()));
+    }
+
+    dirs
+}
+
 fn pick_include_dir(dep_root: &Path, preferred: Option<&str>) -> PathBuf {
     if let Some(sub) = preferred {
         let candidate = dep_root.join(sub);

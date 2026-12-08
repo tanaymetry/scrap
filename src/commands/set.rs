@@ -1,3 +1,4 @@
+use crate::compile_db;
 use crate::config::{Manifest, find_project_root};
 use crate::ui;
 use anyhow::{Context, Result};
@@ -10,6 +11,7 @@ pub fn execute(key: &str, value: &str) -> Result<()> {
 
     manifest.set_key(key, value)?;
     manifest.save(&root)?;
+    compile_db::sync(&root, &manifest, None)?;
 
     ui::success(&format!(
         "Updated {} = {}",

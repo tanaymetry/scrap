@@ -1,3 +1,4 @@
+use crate::compile_db;
 use crate::config::{Manifest, find_project_root};
 use crate::deps;
 use crate::error::ScrapError;
@@ -23,5 +24,6 @@ pub fn execute(libraries: &[String]) -> Result<()> {
     }
 
     manifest.save(&root)?;
+    compile_db::sync(&root, &manifest, None)?;
     Ok(())
 }

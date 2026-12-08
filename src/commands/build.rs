@@ -1,3 +1,4 @@
+use crate::compile_db;
 use crate::compiler::{self, CompilerInfo};
 use crate::config::{Manifest, find_project_root};
 use crate::deps::{self, ResolvedDeps};
@@ -31,6 +32,7 @@ pub fn build_project(root: &Path) -> Result<PathBuf> {
 
     let resolved_deps = deps::resolve_dependencies(root, &manifest.dependencies)?;
     sources.extend(resolved_deps.source_files.iter().cloned());
+    compile_db::sync(root, &manifest, Some(&compiler.executable))?;
 
     let target_dir = root.join(&manifest.settings.target_dir);
     fs::create_dir_all(&target_dir)

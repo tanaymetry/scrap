@@ -1,3 +1,4 @@
+use crate::compile_db;
 use crate::config::{DependencySpec, Manifest, find_project_root};
 use crate::deps;
 use crate::ui;
@@ -38,6 +39,7 @@ pub fn execute(
             },
         );
         manifest.save(&root)?;
+        compile_db::sync(&root, &manifest, None)?;
 
         ui::success(&format!(
             "Added {} {}",
@@ -75,5 +77,6 @@ pub fn execute(
     }
 
     manifest.save(&root)?;
+    compile_db::sync(&root, &manifest, None)?;
     Ok(())
 }
