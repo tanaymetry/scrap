@@ -1,8 +1,6 @@
 <div align="center">
 
-# scrap
-
-**A simple, fast, scrappy C++ package manager.**
+![banner](./scrap.png)
 
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![C++17 / 20 / 23](https://img.shields.io/badge/C%2B%2B-17%20%7C%2020%20%7C%2023-00599C?style=flat-square&logo=cplusplus)](https://isocpp.org/)
@@ -12,15 +10,11 @@
 
 </div>
 
----
-
 ## Why Scrap?
 
 C++ is fast. Setting up a C++ project shouldn't take half an afternoon.
 
 Scrap gives you a Cargo-like workflow for C++ without generating `CMakeLists.txt`, `Makefile`, or Ninja files. It manages your project configuration in `scrap.toml`, fetches Git dependencies automatically, wires up `-I` include paths, and invokes `g++` or `clang++` directly.
-
----
 
 ## Installation
 
@@ -42,8 +36,6 @@ scrap --version
 
 > [!NOTE]
 > Looking to hack on Scrap itself? See [CONTRIBUTING.md](CONTRIBUTING.md) for cloning and local build instructions.
-
----
 
 ## Quick Start
 
@@ -74,8 +66,6 @@ Then run it:
 scrap run
 ```
 
----
-
 ## Commands
 
 | Command | Description |
@@ -99,8 +89,6 @@ Any header-only or Git-hosted C++ library works out of the box:
 scrap add catch2 --git https://github.com/catchorg/Catch2.git --tag v3.7.1
 scrap add mylib --git https://github.com/user/mylib.git --include src
 ```
-
----
 
 ## `scrap.toml` Reference
 
@@ -132,15 +120,11 @@ scrap set warnings as-errors
 scrap set verbose true
 ```
 
----
-
 ## The Junkyard (Library Index)
 
 Scrap resolves named libraries (`scrap add fmt`) from the dedicated **`junkyard`** branch is fetched and cached locally in `~/.scrap/junkyard/`.
 
 Use `--refresh` to re-fetch metadata from the `junkyard` branch.
-
----
 
 ## Community & Governance
 
