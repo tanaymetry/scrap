@@ -34,6 +34,24 @@ Verify the installation:
 scrap --version
 ```
 
+### Install via install.sh (no cargo required)
+
+If you don't have Rust/Cargo installed, use the install script to download a pre-built binary from GitHub Releases:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/tanaymetry/scrap/main/install.sh | sh
+```
+
+Or download and run it manually:
+
+```bash
+wget -qO- https://raw.githubusercontent.com/tanaymetry/scrap/main/install.sh | sh
+```
+
+The script detects your OS and architecture, downloads the matching binary from the latest release, and installs it to `~/.local/bin` (or `$SCRAP_INSTALL_DIR` if set).
+
+Supported: Linux, macOS, Windows (Git Bash / MSYS2 / WSL) on x86_64 and aarch64.
+
 Update scrap to the latest version from Git:
 
 ```bash
