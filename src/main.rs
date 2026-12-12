@@ -8,7 +8,7 @@ mod deps;
 mod error;
 mod ui;
 
-use anyhow::Result;
+use anyhow::{Context, Result};
 use clap::Parser;
 use cli::{Cli, Commands};
 use std::process::ExitCode;
@@ -29,6 +29,19 @@ fn run() -> Result<()> {
     if cli.version {
         let version = env!("CARGO_PKG_VERSION");
         ui::success(&format!("scrap v{}", version));
+        return Ok(());
+    }
+
+    if cli.update {
+        ui::hint("Updating scrap from https://github.com/tanaymetry/scrap.git ...");
+        let status = std::process::Command::new("cargo")
+            .args(["install", "--git", "https://github.com/tanaymetry/scrap.git", "--force"])
+            .status()
+            .with_context(|| "failed to run 'cargo install'. Is Cargo installed and on your PATH?")?;
+        if !status.success() {
+            anyhow::bail!("scrap update failed (cargo install exited with {})", status.code().unwrap_or(1));
+        }
+        ui::success("scrap updated successfully");
         return Ok(());
     }
 

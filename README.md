@@ -6,7 +6,7 @@
 [![C++17 / 20 / 23](https://img.shields.io/badge/C%2B%2B-17%20%7C%2020%20%7C%2023-00599C?style=flat-square&logo=cplusplus)](https://isocpp.org/)
 [![License: MIT](https://img.shields.io/github/license/tanaymetry/scrap?style=flat-square)](LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/tanaymetry/scrap?style=flat-square)](https://github.com/tanaymetry/scrap/issues)
-[![Status: Active](https://img.shields.io/badge/status-active%20v0.2.2-brightgreen?style=flat-square)](#)
+[![Status: Active](https://img.shields.io/badge/status-active%20v0.2.3-brightgreen?style=flat-square)](#)
 
 </div>
 
@@ -32,6 +32,14 @@ Verify the installation:
 
 ```bash
 scrap --version
+```
+
+Update scrap to the latest version from Git:
+
+```bash
+scrap -U
+# or
+scrap --update
 ```
 
 > [!NOTE]

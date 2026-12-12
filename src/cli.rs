@@ -24,6 +24,10 @@ pub struct Cli {
     #[arg(short = 'v', long = "version")]
     pub version: bool,
 
+    /// Update scrap to the latest version from Git
+    #[arg(short = 'U', long = "update")]
+    pub update: bool,
+
     #[command(subcommand)]
     pub command: Option<Commands>,
 }
