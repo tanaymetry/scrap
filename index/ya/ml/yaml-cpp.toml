@@ -1,0 +1,4 @@
+name = "yaml-cpp"
+git = "https://github.com/jbeder/yaml-cpp.git"
+default-tag = "yaml-cpp-0.8.0"
+include = "include"

@@ -1,0 +1,4 @@
+name = "assimp"
+git = "https://github.com/assimp/assimp.git"
+default-tag = "v5.4.2"
+include = "include"

@@ -1,0 +1,4 @@
+name = "catch2"
+git = "https://github.com/catchorg/Catch2.git"
+default-tag = "v3.7.1"
+include = "src"

@@ -1,0 +1,4 @@
+name = "mbedtls"
+git = "https://github.com/Mbed-TLS/mbedtls.git"
+default-tag = "mbedtls-3.6.0"
+include = "include"

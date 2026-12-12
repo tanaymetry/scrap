@@ -1,0 +1,4 @@
+name = "stb"
+git = "https://github.com/nothings/stb.git"
+default-tag = "master"
+include = ""

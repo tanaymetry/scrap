@@ -1,0 +1,4 @@
+name = "xxhash"
+git = "https://github.com/Cyan4973/xxHash.git"
+default-tag = "v0.8.2"
+include = ""

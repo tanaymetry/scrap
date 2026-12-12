@@ -1,0 +1,4 @@
+name = "box2d"
+git = "https://github.com/erincatto/box2d.git"
+default-tag = "v3.0.0"
+include = "include"

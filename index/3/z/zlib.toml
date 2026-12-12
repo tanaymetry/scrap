@@ -1,0 +1,4 @@
+name = "zlib"
+git = "https://github.com/madler/zlib.git"
+default-tag = "v1.3.1"
+include = ""

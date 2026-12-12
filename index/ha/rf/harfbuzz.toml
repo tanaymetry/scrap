@@ -1,0 +1,4 @@
+name = "harfbuzz"
+git = "https://github.com/harfbuzz/harfbuzz.git"
+default-tag = "9.4.0"
+include = "src"

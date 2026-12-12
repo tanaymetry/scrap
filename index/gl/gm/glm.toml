@@ -1,0 +1,4 @@
+name = "glm"
+git = "https://github.com/g-truc/glm.git"
+default-tag = "0.9.9.8"
+include = ""

@@ -1,0 +1,4 @@
+name = "openssl"
+git = "https://github.com/openssl/openssl.git"
+default-tag = "OpenSSL_3_4_0"
+include = "include"

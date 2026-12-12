@@ -1,0 +1,4 @@
+name = "libpng"
+git = "https://github.com/glennrp/libpng.git"
+default-tag = "v1.6.43"
+include = ""

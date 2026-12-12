@@ -1,0 +1,4 @@
+name = "freetype"
+git = "https://gitlab.freedesktop.org/freetype/freetype.git"
+default-tag = "VER-2-13-3"
+include = "include"

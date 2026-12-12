@@ -1,0 +1,4 @@
+name = "eigen"
+git = "https://gitlab.com/libeigen/eigen.git"
+default-tag = "3.4.0"
+include = ""

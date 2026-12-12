@@ -1,0 +1,4 @@
+name = "lz4"
+git = "https://github.com/lz4/lz4.git"
+default-tag = "v1.10.0"
+include = "lib"

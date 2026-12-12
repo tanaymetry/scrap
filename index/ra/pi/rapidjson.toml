@@ -1,0 +1,4 @@
+name = "rapidjson"
+git = "https://github.com/Tencent/rapidjson.git"
+default-tag = "v1.1.0"
+include = "include"

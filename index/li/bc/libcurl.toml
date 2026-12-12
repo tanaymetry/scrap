@@ -1,0 +1,4 @@
+name = "libcurl"
+git = "https://github.com/curl/curl.git"
+default-tag = "curl-8_9_1"
+include = "include"

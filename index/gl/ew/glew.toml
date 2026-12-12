@@ -1,0 +1,4 @@
+name = "glew"
+git = "https://github.com/nigels-com/glew.git"
+default-tag = "glew-2.2.0"
+include = "include"

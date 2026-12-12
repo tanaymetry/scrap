@@ -1,0 +1,4 @@
+name = "tinyxml2"
+git = "https://github.com/leethomason/tinyxml2.git"
+default-tag = "10.0.0"
+include = ""

@@ -1,0 +1,4 @@
+name = "benchmark"
+git = "https://github.com/google/benchmark.git"
+default-tag = "v1.8.3"
+include = "include"

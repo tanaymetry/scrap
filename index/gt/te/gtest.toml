@@ -1,0 +1,4 @@
+name = "gtest"
+git = "https://github.com/google/googletest.git"
+default-tag = "v1.15.0"
+include = "include"

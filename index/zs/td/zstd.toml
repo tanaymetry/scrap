@@ -1,0 +1,4 @@
+name = "zstd"
+git = "https://github.com/facebook/zstd.git"
+default-tag = "v1.5.6"
+include = "lib"

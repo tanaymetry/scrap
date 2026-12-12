@@ -1,0 +1,4 @@
+name = "abseil"
+git = "https://github.com/abseil/abseil-cpp.git"
+default-tag = "20240722.0"
+include = "absl"

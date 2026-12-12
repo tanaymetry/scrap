@@ -1,0 +1,4 @@
+name = "capstone"
+git = "https://github.com/capstone-engine/capstone.git"
+default-tag = "5.0.1"
+include = "include"

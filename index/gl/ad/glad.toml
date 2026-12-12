@@ -1,0 +1,4 @@
+name = "glad"
+git = "https://github.com/Dav1dde/glad.git"
+default-tag = "v0.1.36"
+include = "include"

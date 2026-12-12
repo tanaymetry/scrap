@@ -1,0 +1,4 @@
+name = "sqlite3"
+git = "https://github.com/sqlite/sqlite.git"
+default-tag = "version-3.46.0"
+include = ""

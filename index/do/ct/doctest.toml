@@ -1,0 +1,4 @@
+name = "doctest"
+git = "https://github.com/onqtam/doctest.git"
+default-tag = "3.0.0"
+include = "doctest"

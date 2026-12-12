@@ -1,0 +1,4 @@
+name = "glfw"
+git = "https://github.com/glfw/glfw.git"
+default-tag = "3.4"
+include = "include"
