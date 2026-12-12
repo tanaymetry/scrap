@@ -39,7 +39,8 @@ fn run() -> Result<()> {
             .status()
             .with_context(|| "failed to run 'cargo install'. Is Cargo installed and on your PATH?")?;
         if !status.success() {
-            anyhow::bail!("scrap update failed (cargo install exited with {})", status.code().unwrap_or(1));
+            let code = status.code().unwrap_or(1);
+            anyhow::bail!("scrap update failed (cargo install exited with {code}).\n  On Windows, this can happen if scrap.exe is currently running — close it and try again.");
         }
         ui::success("scrap updated successfully");
         return Ok(());

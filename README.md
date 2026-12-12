@@ -6,7 +6,7 @@
 [![C++17 / 20 / 23](https://img.shields.io/badge/C%2B%2B-17%20%7C%2020%20%7C%2023-00599C?style=flat-square&logo=cplusplus)](https://isocpp.org/)
 [![License: MIT](https://img.shields.io/github/license/tanaymetry/scrap?style=flat-square)](LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/tanaymetry/scrap?style=flat-square)](https://github.com/tanaymetry/scrap/issues)
-[![Status: Active](https://img.shields.io/badge/status-active%20v0.2.3-brightgreen?style=flat-square)](#)
+[![Status: Active](https://img.shields.io/badge/status-active%20v0.2.4-brightgreen?style=flat-square)](#)
 
 </div>
 
@@ -119,6 +119,18 @@ scrap build --yes          # skip the "nothing changed" prompt
 
 - `scrap run` executes the **previously built** binary only. If no binary exists, it returns a fatal error pointing you to `scrap build`.
 - `scrap build run` builds (respecting cache) and immediately executes the resulting binary — the old "build and run" behaviour in one command.
+
+### VS Code / IntelliSense
+
+Scrap generates a `compile_commands.json` in your project root (via `scrap build` and `scrap set`) so that `clangd` and `cpptools` can resolve include paths and compiler flags.
+
+**Scrap never modifies VS Code settings.** Specifically:
+- It does **not** write or overwrite `.vscode/settings.json`
+- It does **not** touch `c_cpp_properties.json`
+- It does **not** modify clangd configuration
+- It does **not** change inline suggestions, IntelliSense behavior, or any other editor preference
+
+The only file Scrap writes for tooling is `compile_commands.json` in your project root. All VS Code / editor settings remain entirely under your control.
 
 ---
 
