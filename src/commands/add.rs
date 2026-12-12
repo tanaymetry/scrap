@@ -15,19 +15,19 @@ pub fn execute(
     if git.is_some() && libraries.len() > 1 {
         bail!("'--git' can only be used with a single library name");
     }
-
     let cwd = std::env::current_dir().context("failed to determine current working directory")?;
     let root = find_project_root(&cwd)?;
     let mut manifest = Manifest::load(&root)?;
 
     if let Some(git_url) = git {
-        let library = &libraries[0];
+        // Derive a library name from the repository URL when none is given.
+        let library = libraries.first().cloned().unwrap_or_else(|| derive_name_from_git(git_url));
         let label = match tag {
             Some(t) => format!("Fetching {} ({} @ {})...", library, git_url, t),
             None => format!("Fetching {} ({})...", library, git_url),
         };
         let pb = ui::spinner(&label);
-        deps::ensure_cloned_git(&root, library, git_url, tag)?;
+        deps::ensure_cloned_git(&root, &library, git_url, tag)?;
         pb.finish_and_clear();
 
         manifest.dependencies.insert(
@@ -47,6 +47,10 @@ pub fn execute(
             format!("(git: {git_url})").dimmed()
         ));
         return Ok(());
+    }
+
+    if libraries.is_empty() {
+        bail!("no library name provided (use `scrap add <name>` or `scrap add --git <url>`)");
     }
 
     for library in libraries {
@@ -79,4 +83,21 @@ pub fn execute(
     manifest.save(&root)?;
     compile_db::sync(&root, &manifest, None)?;
     Ok(())
+}
+
+/// Derive a short library name from a Git repository URL.
+///
+/// e.g. `https://github.com/catchorg/Catch2.git` → `catch2`
+fn derive_name_from_git(git_url: &str) -> String {
+    let name = git_url
+        .trim_end_matches(".git")
+        .rsplit('/')
+        .next()
+        .unwrap_or(git_url)
+        .to_ascii_lowercase();
+    if name.is_empty() {
+        "library".to_string()
+    } else {
+        name
+    }
 }

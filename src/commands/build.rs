@@ -1,3 +1,4 @@
+use crate::build_cache;
 use crate::compile_db;
 use crate::compiler::{self, CompilerInfo};
 use crate::config::{Manifest, find_project_root};
@@ -5,22 +6,22 @@ use crate::deps::{self, ResolvedDeps};
 use crate::error::ScrapError;
 use crate::ui;
 use anyhow::{Context, Result};
+use console::Term;
 use owo_colors::OwoColorize;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::time::Instant;
 
-pub fn execute() -> Result<()> {
+pub fn execute(no_cache: bool, yes: bool) -> Result<()> {
     let cwd = std::env::current_dir().context("failed to determine current working directory")?;
     let root = find_project_root(&cwd)?;
-    build_project(&root)?;
+    build_project(&root, no_cache, yes)?;
     Ok(())
 }
 
 /// Compile the Scrap project at `root` and return the path to the built executable.
-pub fn build_project(root: &Path) -> Result<PathBuf> {
-    let started = Instant::now();
+pub fn build_project(root: &Path, no_cache: bool, yes: bool) -> Result<PathBuf> {
     let manifest = Manifest::load(root)?;
     let compiler = compiler::detect_compiler(&manifest.package.compiler)?;
 
@@ -45,6 +46,35 @@ pub fn build_project(root: &Path) -> Result<PathBuf> {
     };
     let output_path = target_dir.join(exe_name);
 
+    // --- Build caching: skip rebuild if nothing changed -------------------
+    if manifest.settings.build_cache && !no_cache {
+        let fingerprint = build_cache::fingerprint(&manifest, &sources)?;
+        let cache = build_cache::load(root)?;
+        if cache.fingerprint == fingerprint {
+            if let Some(ref binary) = cache.binary {
+                let cached_binary = root.join(binary);
+                if cached_binary.is_file() {
+                    if !yes {
+                        ui::warn(
+                            "Nothing changed since the last build. Proceed with build? (y/N)",
+                        );
+                        if !confirm_proceed()? {
+                            ui::hint("Build skipped");
+                            return Ok(cached_binary);
+                        }
+                    } else {
+                        ui::hint("Nothing changed since the last build. Proceeding anyway (--yes).");
+                    }
+                }
+            } else {
+                // Fingerprint matches but no binary recorded; fall through to rebuild.
+            }
+        } else {
+            ui::hint("Source or config changed since last build; rebuilding...");
+        }
+    }
+
+    let started = Instant::now();
     let args = build_compiler_args(&manifest, &sources, &resolved_deps, &output_path);
 
     if manifest.settings.verbose {
@@ -103,6 +133,19 @@ pub fn build_project(root: &Path) -> Result<PathBuf> {
         elapsed
     ));
 
+    // Persist the cache so subsequent builds can skip unchanged work.
+    let cache = build_cache::BuildCache {
+        fingerprint: build_cache::fingerprint(&manifest, &sources)?,
+        binary: Some(
+            output_path
+                .strip_prefix(root)
+                .unwrap_or(&output_path)
+                .to_string_lossy()
+                .to_string(),
+        ),
+    };
+    build_cache::save(root, &cache)?;
+
     Ok(output_path)
 }
 
@@ -112,6 +155,15 @@ fn compiler_label(compiler: &CompilerInfo) -> &str {
         compiler::CompilerKind::Clang => "clang++",
         compiler::CompilerKind::Custom => &compiler.version_line,
     }
+}
+
+/// Prompt the user to confirm proceeding. Returns `true` if they answer y/yes.
+fn confirm_proceed() -> Result<bool> {
+    let term = Term::stderr();
+    let _ = term.write_line("  Proceed with build? (y/N): ");
+    let answer = term.read_line()?;
+    let answer = answer.trim().to_ascii_lowercase();
+    Ok(answer == "y" || answer == "yes")
 }
 
 fn build_compiler_args(

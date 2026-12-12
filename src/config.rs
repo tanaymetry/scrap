@@ -49,6 +49,9 @@ pub struct SettingsConfig {
     pub verbose: bool,
     #[serde(default = "default_true")]
     pub parallel: bool,
+    /// Skip rebuild when nothing changed (build cache). Can be overridden with `--no-cache`.
+    #[serde(default = "default_true")]
+    pub build_cache: bool,
     #[serde(rename = "target-dir", default = "default_target_dir")]
     pub target_dir: String,
 }
@@ -58,6 +61,7 @@ impl Default for SettingsConfig {
         Self {
             verbose: false,
             parallel: true,
+            build_cache: true,
             target_dir: default_target_dir(),
         }
     }
@@ -126,6 +130,7 @@ impl Manifest {
             "warnings" => Ok(self.package.warnings.clone()),
             "verbose" => Ok(self.settings.verbose.to_string()),
             "parallel" => Ok(self.settings.parallel.to_string()),
+            "build-cache" => Ok(self.settings.build_cache.to_string()),
             "target-dir" => Ok(self.settings.target_dir.clone()),
             _ => Err(ScrapError::UnknownConfigKey {
                 key: key.to_string(),
@@ -188,6 +193,9 @@ impl Manifest {
             }
             "parallel" => {
                 self.settings.parallel = parse_bool(key, value)?;
+            }
+            "build-cache" => {
+                self.settings.build_cache = parse_bool(key, value)?;
             }
             "target-dir" => {
                 require_non_empty(key, value)?;

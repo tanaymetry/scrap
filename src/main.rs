@@ -1,5 +1,6 @@
 mod cli;
 mod commands;
+mod build_cache;
 mod compile_db;
 mod compiler;
 mod config;
@@ -25,27 +26,36 @@ fn main() -> ExitCode {
 fn run() -> Result<()> {
     let cli = Cli::parse();
 
+    if cli.version {
+        let version = env!("CARGO_PKG_VERSION");
+        ui::success(&format!("scrap v{}", version));
+        return Ok(());
+    }
+
     match cli.command {
-        Commands::New { name } => commands::new::execute(&name),
-        Commands::Add {
+        Some(Commands::New { name }) => commands::new::execute(&name),
+        Some(Commands::Add {
             libraries,
             git,
             tag,
             include,
             refresh,
-        } => commands::add::execute(
+        }) => commands::add::execute(
             &libraries,
             git.as_deref(),
             tag.as_deref(),
             include.as_deref(),
             refresh,
         ),
-        Commands::Remove { libraries } => commands::remove::execute(&libraries),
-        Commands::Build => commands::build::execute(),
-        Commands::Run => commands::run::execute(),
-        Commands::Set { key, value } => commands::set::execute(&key, &value),
-        Commands::Get { key } => commands::get::execute(&key),
-        Commands::Status => commands::status::execute(),
-        Commands::Clean => commands::clean::execute(),
+        Some(Commands::Remove { libraries }) => commands::remove::execute(&libraries),
+        Some(Commands::Build { no_cache, yes }) => commands::build::execute(no_cache, yes),
+        Some(Commands::BuildRun) => commands::build_run::execute(),
+        Some(Commands::Run) => commands::run::execute(),
+        Some(Commands::List { query }) => commands::list::execute(query.as_deref()),
+        Some(Commands::Set { key, value }) => commands::set::execute(&key, &value),
+        Some(Commands::Get { key }) => commands::get::execute(&key),
+        Some(Commands::Status) => commands::status::execute(),
+        Some(Commands::Clean) => commands::clean::execute(),
+        None => Ok(()),
     }
 }

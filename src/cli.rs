@@ -13,14 +13,19 @@ fn cli_styles() -> styling::Styles {
 #[command(
     name = "scrap",
     version,
+    disable_version_flag = true,
     about = "A simple, fast, and scrappy C++ package manager",
     long_about = None,
     styles = cli_styles(),
     arg_required_else_help = true
 )]
 pub struct Cli {
+    /// Print version information
+    #[arg(short = 'v', long = "version")]
+    pub version: bool,
+
     #[command(subcommand)]
-    pub command: Commands,
+    pub command: Option<Commands>,
 }
 
 #[derive(Debug, Subcommand)]
@@ -33,8 +38,8 @@ pub enum Commands {
 
     /// Add one or more dependencies to scrap.toml
     Add {
-        /// Library name(s) (e.g. fmt nlohmann_json spdlog, or a custom name with --git)
-        #[arg(required = true)]
+        /// Library name(s) (e.g. fmt nlohmann_json spdlog).
+        /// Optional when --git is given (defaults to a name derived from the repository URL).
         libraries: Vec<String>,
 
         /// Custom Git repository URL (single library only)
@@ -62,10 +67,27 @@ pub enum Commands {
     },
 
     /// Compile the current project
-    Build,
+    Build {
+        /// Force a rebuild, ignoring the build cache
+        #[arg(long)]
+        no_cache: bool,
 
-    /// Build and run the current project
+        /// Skip the "nothing changed" prompt and proceed with the build
+        #[arg(short = 'y', long = "yes")]
+        yes: bool,
+    },
+
+    /// Build and immediately execute the resulting binary
+    BuildRun,
+
+    /// Execute the previously built binary without rebuilding
     Run,
+
+    /// List available packages from the junkyard index
+    List {
+        /// Search/filter packages by name (substring match, case-insensitive)
+        query: Option<String>,
+    },
 
     /// Set a configuration value in scrap.toml
     Set {

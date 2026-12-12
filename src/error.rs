@@ -40,4 +40,13 @@ pub enum ScrapError {
 
     #[error("git command failed: {message}")]
     GitFailed { message: String },
+
+    #[error("no built binary found at '{path}'\n  Run `scrap build` to compile the project, or `scrap build run` to build and execute in one command.")]
+    NoBuiltBinary { path: PathBuf },
+
+    #[error("junkyard index not found locally (run `scrap add` to fetch it, or check your network)")]
+    JunkyardNotFound,
+
+    #[error("execution failed (exit code {code})")]
+    RunFailed { code: i32 },
 }

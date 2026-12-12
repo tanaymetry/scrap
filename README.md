@@ -6,7 +6,7 @@
 [![C++17 / 20 / 23](https://img.shields.io/badge/C%2B%2B-17%20%7C%2020%20%7C%2023-00599C?style=flat-square&logo=cplusplus)](https://isocpp.org/)
 [![License: MIT](https://img.shields.io/github/license/tanaymetry/scrap?style=flat-square)](LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/tanaymetry/scrap?style=flat-square)](https://github.com/tanaymetry/scrap/issues)
-[![Status: Active](https://img.shields.io/badge/status-active%20v0.1.0-brightgreen?style=flat-square)](#)
+[![Status: Active](https://img.shields.io/badge/status-active%20v0.2.0-brightgreen?style=flat-square)](#)
 
 </div>
 
@@ -75,13 +75,44 @@ scrap run
 | `scrap add <name> --git <url>` | Add any Git-hosted C++ library (with optional `--tag` and `--include`) |
 | `scrap remove <library>...` | Remove one or more dependencies from `scrap.toml` and `.scrap/deps/` |
 | `scrap build` | Compile all sources in `src/` directly with `g++` or `clang++` |
-| `scrap run` | Build and run the project binary |
+| `scrap build run` | Build and immediately execute the resulting binary |
+| `scrap run` | Execute the previously built binary without rebuilding |
+| `scrap list` | List available packages from the junkyard index |
+| `scrap list <query>` | Search/filter packages by name |
 | `scrap set <key> <value>` | Update any `[package]` or `[settings]` value in `scrap.toml` |
 | `scrap get <key>` | Read a configuration value from `scrap.toml` |
 | `scrap status` | Show project configuration, compiler settings, and dependencies |
 | `scrap clean` | Remove build artifacts in `target-dir` |
 
-### Adding Custom Git Libraries
+### Build caching
+
+Scrap caches the source/build state inside `.scrap/build_cache.toml`. On each `scrap build`, it fingerprints your sources, dependency specs, and build configuration. If nothing changed since the last successful build, Scrap warns you and prompts:
+
+```text
+Nothing changed since the last build. Proceed with build? (y/N):
+```
+
+Answer `y` to rebuild, or `N` to reuse the cached binary.
+
+Control this behaviour from `scrap.toml` or the CLI:
+
+```toml
+[settings]
+build-cache = true   # skip rebuild when nothing changed (default: true)
+```
+
+```bash
+scrap set build-cache false
+scrap build --no-cache     # force a rebuild, ignoring the cache
+scrap build --yes          # skip the "nothing changed" prompt
+```
+
+### `scrap run` vs `scrap build run`
+
+- `scrap run` executes the **previously built** binary only. If no binary exists, it returns a fatal error pointing you to `scrap build`.
+- `scrap build run` builds (respecting cache) and immediately executes the resulting binary — the old "build and run" behaviour in one command.
+
+---
 
 Any header-only or Git-hosted C++ library works out of the box:
 
@@ -90,6 +121,20 @@ scrap add catch2 --git https://github.com/catchorg/Catch2.git --tag v3.7.1
 scrap add mylib --git https://github.com/user/mylib.git --include src
 ```
 
+#### How `<name>` works with `--git`
+
+When `--git` is provided, the library `<name>` is optional. If omitted, Scrap derives it from the repository URL (e.g. `https://github.com/catchorg/Catch2.git` becomes `catch2`).
+
+You can pass an explicit name when you want a different dependency key:
+
+```bash
+scrap add --git https://github.com/user/mylib.git            # name → mylib
+scrap add myalias --git https://github.com/user/mylib.git    # name → myalias
+```
+
+`LIBRARIES` here is the dependency key under which the Git repo is recorded in `scrap.toml` — it is not an additional repository to clone.
+
+---
 ## `scrap.toml` Reference
 
 ```toml

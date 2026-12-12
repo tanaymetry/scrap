@@ -13,6 +13,11 @@ pub fn success(message: &str) {
     println!("{} {}", "✓".green().bold(), message.bold());
 }
 
+/// Print a warning message.
+pub fn warn(message: &str) {
+    println!("{} {}", "!".yellow().bold(), message.bold());
+}
+
 /// Print an informational hint or next-step line.
 pub fn hint(message: &str) {
     println!("  {} {}", "→".cyan(), message.dimmed());

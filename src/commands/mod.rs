@@ -1,7 +1,9 @@
 pub mod add;
 pub mod build;
+pub mod build_run;
 pub mod clean;
 pub mod get;
+pub mod list;
 pub mod new;
 pub mod remove;
 pub mod run;
