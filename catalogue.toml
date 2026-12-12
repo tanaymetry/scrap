@@ -1,0 +1,204 @@
+[[library]]
+name = "catch2"
+git = "https://github.com/catchorg/Catch2.git"
+default-tag = "v3.7.1"
+include = "src"
+
+[[library]]
+name = "capstone"
+git = "https://github.com/capstone-engine/capstone.git"
+default-tag = "5.0.1"
+include = "include"
+
+[[library]]
+name = "doctest"
+git = "https://github.com/onqtam/doctest.git"
+default-tag = "3.0.0"
+include = "doctest"
+
+[[library]]
+name = "eigen"
+git = "https://gitlab.com/libeigen/eigen.git"
+default-tag = "3.4.0"
+include = ""
+
+[[library]]
+name = "fmt"
+git = "https://github.com/fmtlib/fmt.git"
+default-tag = "11.0.2"
+include = "include"
+sources = ["src/format.cc", "src/os.cc"]
+
+[[library]]
+name = "gtest"
+git = "https://github.com/google/googletest.git"
+default-tag = "v1.15.0"
+include = "include"
+
+[[library]]
+name = "glad"
+git = "https://github.com/Dav1dde/glad.git"
+default-tag = "v0.1.36"
+include = "include"
+
+[[library]]
+name = "glew"
+git = "https://github.com/nigels-com/glew.git"
+default-tag = "glew-2.2.0"
+include = "include"
+
+[[library]]
+name = "glfw"
+git = "https://github.com/glfw/glfw.git"
+default-tag = "3.4"
+include = "include"
+
+[[library]]
+name = "glm"
+git = "https://github.com/g-truc/glm.git"
+default-tag = "0.9.9.8"
+include = ""
+
+[[library]]
+name = "harfbuzz"
+git = "https://github.com/harfbuzz/harfbuzz.git"
+default-tag = "9.4.0"
+include = "src"
+
+[[library]]
+name = "imgui"
+git = "https://github.com/ocornut/imgui.git"
+default-tag = "v1.90.8"
+include = ""
+
+[[library]]
+name = "libcurl"
+git = "https://github.com/curl/curl.git"
+default-tag = "curl-8_9_1"
+include = "include"
+
+[[library]]
+name = "libpng"
+git = "https://github.com/glennrp/libpng.git"
+default-tag = "v1.6.43"
+include = ""
+
+[[library]]
+name = "libsodium"
+git = "https://github.com/jedisct1/libsodium.git"
+default-tag = "1.0.19"
+include = "src"
+
+[[library]]
+name = "lz4"
+git = "https://github.com/lz4/lz4.git"
+default-tag = "v1.10.0"
+include = "lib"
+
+[[library]]
+name = "mbedtls"
+git = "https://github.com/Mbed-TLS/mbedtls.git"
+default-tag = "mbedtls-3.6.0"
+include = "include"
+
+[[library]]
+name = "nlohmann_json"
+git = "https://github.com/nlohmann/json.git"
+default-tag = "v3.11.3"
+include = "include"
+
+[[library]]
+name = "openssl"
+git = "https://github.com/openssl/openssl.git"
+default-tag = "OpenSSL_3_4_0"
+include = "include"
+
+[[library]]
+name = "pugixml"
+git = "https://github.com/zeux/pugixml.git"
+default-tag = "v1.15"
+include = "src"
+
+[[library]]
+name = "rapidjson"
+git = "https://github.com/Tencent/rapidjson.git"
+default-tag = "v1.1.0"
+include = "include"
+
+[[library]]
+name = "sqlite3"
+git = "https://github.com/sqlite/sqlite.git"
+default-tag = "version-3.46.0"
+include = ""
+
+[[library]]
+name = "spdlog"
+git = "https://github.com/gabime/spdlog.git"
+default-tag = "v1.14.1"
+include = "include"
+
+[[library]]
+name = "stb"
+git = "https://github.com/nothings/stb.git"
+default-tag = "master"
+include = ""
+
+[[library]]
+name = "tinyxml2"
+git = "https://github.com/leethomason/tinyxml2.git"
+default-tag = "10.0.0"
+include = ""
+
+[[library]]
+name = "yaml-cpp"
+git = "https://github.com/jbeder/yaml-cpp.git"
+default-tag = "yaml-cpp-0.8.0"
+include = "include"
+
+[[library]]
+name = "zlib"
+git = "https://github.com/madler/zlib.git"
+default-tag = "v1.3.1"
+include = ""
+
+[[library]]
+name = "zstd"
+git = "https://github.com/facebook/zstd.git"
+default-tag = "v1.5.6"
+include = "lib"
+
+[[library]]
+name = "abseil"
+git = "https://github.com/abseil/abseil-cpp.git"
+default-tag = "20240722.0"
+include = "absl"
+
+[[library]]
+name = "assimp"
+git = "https://github.com/assimp/assimp.git"
+default-tag = "v5.4.2"
+include = "include"
+
+[[library]]
+name = "box2d"
+git = "https://github.com/erincatto/box2d.git"
+default-tag = "v3.0.0"
+include = "include"
+
+[[library]]
+name = "benchmark"
+git = "https://github.com/google/benchmark.git"
+default-tag = "v1.8.3"
+include = "include"
+
+[[library]]
+name = "freetype"
+git = "https://gitlab.freedesktop.org/freetype/freetype.git"
+default-tag = "VER-2-13-3"
+include = "include"
+
+[[library]]
+name = "xxhash"
+git = "https://github.com/Cyan4973/xxHash.git"
+default-tag = "v0.8.2"
+include = ""
