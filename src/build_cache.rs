@@ -1,4 +1,4 @@
-use crate::config::Manifest;
+use crate::config::{DependencySpec, Manifest};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
@@ -59,6 +59,24 @@ fn fnv1a_hex(s: &str, hash: &mut u64) {
     }
 }
 
+/// Serialize a `DependencySpec` to a deterministic string without using toml::to_string
+/// (which can panic on `Option::None` fields with untagged enums).
+fn dep_spec_string(dep: &DependencySpec) -> String {
+    match dep {
+        DependencySpec::Version(v) => format!("version = \"{}\"", v),
+        DependencySpec::Git { git, tag, include } => {
+            let mut s = format!("git = \"{}\"", git);
+            if let Some(t) = tag {
+                s.push_str(&format!(", tag = \"{}\"", t));
+            }
+            if let Some(i) = include {
+                s.push_str(&format!(", include = \"{}\"", i));
+            }
+            s
+        }
+    }
+}
+
 /// Compute a stable fingerprint describing everything that affects the build output.
 ///
 /// This includes the build-relevant manifest configuration, the dependency
@@ -81,7 +99,7 @@ pub fn fingerprint(manifest: &Manifest, sources: &[PathBuf]) -> Result<String> {
     // Dependency specifications: adding/removing/changing a dep invalidates the cache.
     let mut dep_specs: BTreeMap<String, String> = BTreeMap::new();
     for (name, dep) in &manifest.dependencies {
-        dep_specs.insert(name.clone(), toml::to_string(dep).unwrap());
+        dep_specs.insert(name.clone(), dep_spec_string(dep));
     }
     for (name, spec) in dep_specs {
         fnv1a_hex(&name, &mut hash);

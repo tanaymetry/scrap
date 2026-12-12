@@ -48,8 +48,10 @@ fn run() -> Result<()> {
             refresh,
         ),
         Some(Commands::Remove { libraries }) => commands::remove::execute(&libraries),
-        Some(Commands::Build { no_cache, yes }) => commands::build::execute(no_cache, yes),
-        Some(Commands::BuildRun) => commands::build_run::execute(),
+        Some(Commands::Build { no_cache, yes, action }) => match action {
+            Some(cli::BuildAction::Run) => commands::build_run::execute(),
+            None => commands::build::execute(no_cache, yes),
+        },
         Some(Commands::Run) => commands::run::execute(),
         Some(Commands::List { query }) => commands::list::execute(query.as_deref()),
         Some(Commands::Set { key, value }) => commands::set::execute(&key, &value),

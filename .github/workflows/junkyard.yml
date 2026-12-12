@@ -1,0 +1,50 @@
+name: Junkyard Sync
+
+on:
+  workflow_dispatch:
+    inputs:
+      lib_query:
+        description: "Optional search term to filter libraries (e.g. 'json', 'crypto')"
+        required: false
+        default: ""
+      dry_run:
+        description: "Preview changes without committing"
+        required: false
+        default: "true"
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Rust
+        uses: actions-rs/toolchain@v1
+        with:
+          toolchain: stable
+          profile: minimal
+
+      - name: Install curl
+        run: sudo apt-get update && sudo apt-get install -y curl
+
+      - name: Run junkyard sync
+        id: sync
+        env:
+          LIB_QUERY: ${{ github.event.inputs.lib_query }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          ./scripts/sync_junkyard.sh
+
+      - name: Commit changes
+        if: steps.sync.outputs.changed == 'true' && env.DRY_RUN != 'true'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git checkout junkyard || git checkout --orphan junkyard
+          git add -A
+          git commit -m "chore: sync junkyard catalogue" || true
+          git push origin junkyard

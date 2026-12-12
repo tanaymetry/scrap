@@ -75,10 +75,11 @@ pub enum Commands {
         /// Skip the "nothing changed" prompt and proceed with the build
         #[arg(short = 'y', long = "yes")]
         yes: bool,
-    },
 
-    /// Build and immediately execute the resulting binary
-    BuildRun,
+        /// Build and immediately execute the resulting binary
+        #[command(subcommand)]
+        action: Option<BuildAction>,
+    },
 
     /// Execute the previously built binary without rebuilding
     Run,
@@ -108,4 +109,11 @@ pub enum Commands {
 
     /// Remove build artifacts and temporary files
     Clean,
+}
+
+/// Subcommand for `scrap build <action>`
+#[derive(Debug, Subcommand)]
+pub enum BuildAction {
+    /// Build and immediately execute the resulting binary
+    Run,
 }
