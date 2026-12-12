@@ -64,7 +64,7 @@ pub fn lookup_junkyard(name: &str, refresh: bool) -> Result<JunkyardEntry> {
     lookup_junkyard_with_cache(name, refresh, &cache_root, &junkyard_base_url())
 }
 
-fn junkyard_base_url() -> String {
+pub(crate) fn junkyard_base_url() -> String {
     std::env::var("SCRAP_JUNKYARD_URL")
         .ok()
         .filter(|s| !s.trim().is_empty())
