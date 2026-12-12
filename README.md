@@ -6,7 +6,7 @@
 [![C++17 / 20 / 23](https://img.shields.io/badge/C%2B%2B-17%20%7C%2020%20%7C%2023-00599C?style=flat-square&logo=cplusplus)](https://isocpp.org/)
 [![License: MIT](https://img.shields.io/github/license/tanaymetry/scrap?style=flat-square)](LICENSE)
 [![GitHub Issues](https://img.shields.io/github/issues/tanaymetry/scrap?style=flat-square)](https://github.com/tanaymetry/scrap/issues)
-[![Status: Active](https://img.shields.io/badge/status-active%20v0.2.4-brightgreen?style=flat-square)](#)
+[![Status: Active](https://img.shields.io/badge/status-active%20v0.3.0-brightgreen?style=flat-square)](#)
 
 </div>
 
@@ -79,8 +79,10 @@ scrap run
 | Command | Description |
 | :--- | :--- |
 | `scrap new <name>` | Create a new C++ project (`scrap.toml`, `src/main.cpp`, `.scrap/`) |
+| `scrap init [name]` | Initialize Scrap in the current directory (no new folder created) |
 | `scrap add <library>...` | Add one or more libraries from the `junkyard` index |
 | `scrap add <name> --git <url>` | Add any Git-hosted C++ library (with optional `--tag` and `--include`) |
+| `scrap add <name> --local <path>` | Add a library from a local path on the system (with optional `--include`) |
 | `scrap remove <library>...` | Remove one or more dependencies from `scrap.toml` and `.scrap/deps/` |
 | `scrap build` | Compile all sources in `src/` directly with `g++` or `clang++` |
 | `scrap build run` | Build and immediately execute the resulting binary |
@@ -153,6 +155,36 @@ scrap add myalias --git https://github.com/user/mylib.git    # name → myalias
 ```
 
 `LIBRARIES` here is the dependency key under which the Git repo is recorded in `scrap.toml` — it is not an additional repository to clone.
+
+#### Adding libraries from a local path (`--local`)
+
+Use `--local` (or `-l`) to add a C++ library that already exists on your system:
+
+```bash
+scrap add mylib --local /home/user/libs/mylib
+scrap add --local ./vendor/foo                 # name → foo
+scrap add mylib --local /path/to/lib --include src
+```
+
+The library `<name>` is optional — if omitted, Scrap derives it from the final path component (e.g. `/home/user/libs/mylib` → `mylib`). The path is stored in `scrap.toml` and used directly for include paths and sources; the library is **not** copied or cloned.
+
+---
+
+### `scrap init`
+
+Initialize Scrap in the **current** directory (no new folder is created):
+
+```bash
+scrap init
+scrap init myproject
+```
+
+This creates:
+- `scrap.toml` (if not already present)
+- `src/` and `src/main.cpp` (only if missing)
+- `.scrap/` directory
+
+Existing files are **never overwritten**.
 
 ---
 ## `scrap.toml` Reference

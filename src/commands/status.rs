@@ -40,6 +40,13 @@ pub fn execute() -> Result<()> {
                         format!("(git: {git} @ {tag_str})").dimmed()
                     );
                 }
+                DependencySpec::Local { path, .. } => {
+                    println!(
+                        "    - {} {}",
+                        name.cyan(),
+                        format!("(local: {path})").dimmed()
+                    );
+                }
             }
         }
     }

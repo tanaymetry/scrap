@@ -18,6 +18,12 @@ pub enum DependencySpec {
         #[serde(skip_serializing_if = "Option::is_none")]
         include: Option<String>,
     },
+    /// A local library on the system, referenced by path.
+    Local {
+        path: String,
+        #[serde(skip_serializing_if = "Option::is_none")]
+        include: Option<String>,
+    },
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]

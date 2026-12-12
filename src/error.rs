@@ -41,6 +41,9 @@ pub enum ScrapError {
     #[error("git command failed: {message}")]
     GitFailed { message: String },
 
+    #[error("local dependency path '{path}' does not exist or is not a directory")]
+    LocalDependencyNotFound { path: PathBuf },
+
     #[error("no built binary found at '{path}'\n  Run `scrap build` to compile the project, or `scrap build run` to build and execute in one command.")]
     NoBuiltBinary { path: PathBuf },
 

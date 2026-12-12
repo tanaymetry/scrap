@@ -43,12 +43,16 @@ pub enum Commands {
     /// Add one or more dependencies to scrap.toml
     Add {
         /// Library name(s) (e.g. fmt nlohmann_json spdlog).
-        /// Optional when --git is given (defaults to a name derived from the repository URL).
+        /// With --local, this is the path(s) to local library directory(ies).
         libraries: Vec<String>,
 
         /// Custom Git repository URL (single library only)
         #[arg(long)]
         git: Option<String>,
+
+        /// Add a library from a local path on the system (single library only)
+        #[arg(short = 'l', long = "local")]
+        local: Option<String>,
 
         /// Git tag or branch to check out
         #[arg(long)]
@@ -61,6 +65,12 @@ pub enum Commands {
         /// Re-fetch library metadata from the junkyard branch instead of using local cache
         #[arg(long)]
         refresh: bool,
+    },
+
+    /// Initialize Scrap in the current directory (no new folder created)
+    Init {
+        /// Project name (defaults to current directory name)
+        name: Option<String>,
     },
 
     /// Remove one or more dependencies from scrap.toml

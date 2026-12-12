@@ -210,6 +210,18 @@ pub fn resolve_dependencies(
                     .include_dirs
                     .push(pick_include_dir(&dep_root, include.as_deref()));
             }
+            DependencySpec::Local { path, include } => {
+                let dep_root = PathBuf::from(path);
+                if !dep_root.is_dir() {
+                    return Err(ScrapError::LocalDependencyNotFound {
+                        path: dep_root.clone(),
+                    }
+                    .into());
+                }
+                resolved
+                    .include_dirs
+                    .push(pick_include_dir(&dep_root, include.as_deref()));
+            }
         }
     }
 
@@ -225,18 +237,34 @@ pub fn existing_include_dirs(
     let cache_root = junkyard_cache_dir().ok();
 
     for (name, dep) in dependencies {
-        let dep_root = deps_dir(project_root).join(name);
-        if !dep_root.is_dir() {
-            continue;
-        }
-        let preferred = match dep {
-            DependencySpec::Git { include, .. } => include.as_deref().map(str::to_string),
-            DependencySpec::Version(_) => cache_root.as_ref().and_then(|c| {
-                let path = c.join(index_rel_path(name));
-                let raw = fs::read_to_string(path).ok()?;
-                let entry: JunkyardEntry = toml::from_str(&raw).ok()?;
-                Some(entry.include)
-            }),
+        let (dep_root, preferred) = match dep {
+            DependencySpec::Git { include, .. } => {
+                let dep_root = deps_dir(project_root).join(name);
+                if !dep_root.is_dir() {
+                    continue;
+                }
+                (dep_root, include.as_deref().map(str::to_string))
+            }
+            DependencySpec::Version(_) => {
+                let dep_root = deps_dir(project_root).join(name);
+                if !dep_root.is_dir() {
+                    continue;
+                }
+                let preferred = cache_root.as_ref().and_then(|c| {
+                    let path = c.join(index_rel_path(name));
+                    let raw = fs::read_to_string(path).ok()?;
+                    let entry: JunkyardEntry = toml::from_str(&raw).ok()?;
+                    Some(entry.include)
+                });
+                (dep_root, preferred)
+            }
+            DependencySpec::Local { path, include } => {
+                let dep_root = PathBuf::from(path);
+                if !dep_root.is_dir() {
+                    continue;
+                }
+                (dep_root, include.as_deref().map(str::to_string))
+            }
         };
         dirs.push(pick_include_dir(&dep_root, preferred.as_deref()));
     }

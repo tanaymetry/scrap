@@ -51,16 +51,19 @@ fn run() -> Result<()> {
         Some(Commands::Add {
             libraries,
             git,
+            local,
             tag,
             include,
             refresh,
         }) => commands::add::execute(
             &libraries,
             git.as_deref(),
+            local.as_deref(),
             tag.as_deref(),
             include.as_deref(),
             refresh,
         ),
+        Some(Commands::Init { name }) => commands::init::execute(name.as_deref()),
         Some(Commands::Remove { libraries }) => commands::remove::execute(&libraries),
         Some(Commands::Build { no_cache, yes, action }) => match action {
             Some(cli::BuildAction::Run) => commands::build_run::execute(),

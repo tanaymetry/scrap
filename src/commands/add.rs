@@ -4,20 +4,59 @@ use crate::deps;
 use crate::ui;
 use anyhow::{Context, Result, bail};
 use owo_colors::OwoColorize;
+use std::path::PathBuf;
 
 pub fn execute(
     libraries: &[String],
     git: Option<&str>,
+    local: Option<&str>,
     tag: Option<&str>,
     include: Option<&str>,
     refresh: bool,
 ) -> Result<()> {
-    if git.is_some() && libraries.len() > 1 {
-        bail!("'--git' can only be used with a single library name");
-    }
     let cwd = std::env::current_dir().context("failed to determine current working directory")?;
     let root = find_project_root(&cwd)?;
     let mut manifest = Manifest::load(&root)?;
+
+    if local.is_some() && git.is_some() {
+        bail!("'--local' and '--git' cannot be used together");
+    }
+
+    if let Some(local_path) = local {
+        if libraries.len() > 1 {
+            bail!("'--local' can only be used with a single library name");
+        }
+        // Derive a library name from the local path when none is given.
+        let library = libraries.first().cloned().unwrap_or_else(|| derive_name_from_path(local_path));
+        let local_root = PathBuf::from(local_path);
+        if !local_root.is_dir() {
+            bail!("local library path '{}' does not exist or is not a directory", local_path);
+        }
+        let label = format!("Adding local library '{}' ({})...", library, local_path);
+        let pb = ui::spinner(&label);
+        pb.finish_and_clear();
+
+        manifest.dependencies.insert(
+            library.clone(),
+            DependencySpec::Local {
+                path: local_path.to_string(),
+                include: include.map(ToString::to_string),
+            },
+        );
+        manifest.save(&root)?;
+        compile_db::sync(&root, &manifest, None)?;
+
+        ui::success(&format!(
+            "Added {} {}",
+            library.cyan().bold(),
+            format!("(local: {local_path})").dimmed()
+        ));
+        return Ok(());
+    }
+
+    if git.is_some() && libraries.len() > 1 {
+        bail!("'--git' can only be used with a single library name");
+    }
 
     if let Some(git_url) = git {
         // Derive a library name from the repository URL when none is given.
@@ -50,7 +89,7 @@ pub fn execute(
     }
 
     if libraries.is_empty() {
-        bail!("no library name provided (use `scrap add <name>` or `scrap add --git <url>`)");
+        bail!("no library name provided (use `scrap add <name>`, `scrap add --git <url>`, or `scrap add --local <path>`)");
     }
 
     for library in libraries {
@@ -100,4 +139,15 @@ fn derive_name_from_git(git_url: &str) -> String {
     } else {
         name
     }
+}
+
+/// Derive a library name from a local path.
+///
+/// e.g. `/home/user/libs/mylib` → `mylib`
+fn derive_name_from_path(path: &str) -> String {
+    PathBuf::from(path)
+        .file_name()
+        .and_then(|n| n.to_str())
+        .unwrap_or("library")
+        .to_ascii_lowercase()
 }

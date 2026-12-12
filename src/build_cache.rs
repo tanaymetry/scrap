@@ -74,6 +74,13 @@ fn dep_spec_string(dep: &DependencySpec) -> String {
             }
             s
         }
+        DependencySpec::Local { path, include } => {
+            let mut s = format!("path = \"{}\"", path);
+            if let Some(i) = include {
+                s.push_str(&format!(", include = \"{}\"", i));
+            }
+            s
+        }
     }
 }
 
