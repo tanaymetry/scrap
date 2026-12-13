@@ -1,6 +1,6 @@
 <div align="center">
 
-![banner](./scrap.png)
+![banner](./banner_dark.png)
 
 [![Built with Rust](https://img.shields.io/badge/built%20with-Rust-orange?style=flat-square&logo=rust)](https://www.rust-lang.org/)
 [![C++17 / 20 / 23](https://img.shields.io/badge/C%2B%2B-17%20%7C%2020%20%7C%2023-00599C?style=flat-square&logo=cplusplus)](https://isocpp.org/)
