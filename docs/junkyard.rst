@@ -38,19 +38,15 @@ The list below is fetched live from the junkyard repo — the same data ``scrap 
          .then(function(r) { return r.text(); })
          .then(function(text) {
            var libs = [];
-           var blocks = text.split(/\[\{2\}library\s*\{\{2\}\]/);
-           blocks.forEach(function(block) {
-             var nameM = block.match(/name\s*=\s*"([^"]+)"/);
-             var gitM = block.match(/git\s*=\s*"([^"]+)"/);
-             var tagM = block.match(/default-tag\s*=\s*"([^"]+)"/);
-             if (nameM && gitM) {
-               libs.push({
-                 name: nameM[1],
-                 git: gitM[1],
-                 tag: tagM ? tagM[1] : ''
-               });
-             }
-           });
+           var regex = /\[\[library\]\][\s\S]*?name\s*=\s*"([^"]+)"[\s\S]*?git\s*=\s*"([^"]+)"[\s\S]*?default-tag\s*=\s*"([^"]*)"/g;
+           var match;
+           while ((match = regex.exec(text)) !== null) {
+             libs.push({
+               name: match[1],
+               git: match[2],
+               tag: match[3] || ''
+             });
+           }
            libs.sort(function(a, b) { return a.name.localeCompare(b.name); });
 
            var html = '<table border="1" cellpadding="4" cellspacing="0"><tr><th>Package</th><th>Version</th><th>Git</th></tr>';
