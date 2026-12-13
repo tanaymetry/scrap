@@ -19,6 +19,53 @@ Search/filter packages by name (substring match, case-insensitive):
 
    scrap list json
 
+Live catalogue
+--------------
+
+The list below is fetched live from the junkyard repo — the same data ``scrap list`` shows:
+
+.. raw:: html
+
+   <div id="junkyard-list">
+     <p>Loading catalogue...</p>
+   </div>
+   <script>
+     (function() {
+       var el = document.getElementById('junkyard-list');
+       var url = 'https://raw.githubusercontent.com/tanaymetry/scrap/junkyard/catalogue.toml';
+
+       fetch(url)
+         .then(function(r) { return r.text(); })
+         .then(function(text) {
+           var libs = [];
+           var blocks = text.split(/\[\{2\}library\s*\{\{2\}\]/);
+           blocks.forEach(function(block) {
+             var nameM = block.match(/name\s*=\s*"([^"]+)"/);
+             var gitM = block.match(/git\s*=\s*"([^"]+)"/);
+             var tagM = block.match(/default-tag\s*=\s*"([^"]+)"/);
+             if (nameM && gitM) {
+               libs.push({
+                 name: nameM[1],
+                 git: gitM[1],
+                 tag: tagM ? tagM[1] : ''
+               });
+             }
+           });
+           libs.sort(function(a, b) { return a.name.localeCompare(b.name); });
+
+           var html = '<table border="1" cellpadding="4" cellspacing="0"><tr><th>Package</th><th>Version</th><th>Git</th></tr>';
+           libs.forEach(function(l) {
+             html += '<tr><td><code>' + l.name + '</code></td><td>' + l.tag + '</td><td>' + l.git + '</td></tr>';
+           });
+           html += '</table>';
+           el.innerHTML = html;
+         })
+         .catch(function() {
+           el.innerHTML = '<p>Failed to load catalogue. Try <code>scrap list</code> instead.</p>';
+         });
+     })();
+   </script>
+
 Adding from the junkyard
 ------------------------
 
