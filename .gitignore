@@ -3,3 +3,5 @@ prompt.md
 .scrap/
 **/*.rs.bk
 *.pdb
+/test_scrap
+docs/_build/

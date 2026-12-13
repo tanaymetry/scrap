@@ -1,0 +1,116 @@
+/* scrap docs — old school, serif, minimal flair */
+
+/* Layout: widen the main content area */
+.document {
+    max-width: none;
+    width: 100%;
+}
+.body {
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    padding: 0 3em;
+}
+.wy-body-for-nav,
+.wy-nav-content-wrap {
+    max-width: none;
+    width: 100%;
+}
+
+/* Base typography — serif */
+body {
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-size: 100%;
+    line-height: 1.6;
+    color: #111;
+    background: #fff;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: Georgia, "Times New Roman", Times, serif;
+    font-weight: bold;
+    color: #000;
+}
+
+h1 {
+    font-size: 220%;
+    border-bottom: 1px solid #000;
+    padding-bottom: 0.3em;
+}
+
+h2 {
+    font-size: 160%;
+    border-bottom: 1px solid #000;
+    padding-bottom: 0.2em;
+}
+
+h3 {
+    font-size: 130%;
+}
+
+p {
+    margin: 0.6em 0;
+}
+
+a {
+    color: #000080;
+    text-decoration: underline;
+}
+
+a:hover {
+    color: #0000ff;
+}
+
+code, tt, pre, .literal-block {
+    font-family: "Courier New", Courier, monospace;
+    font-size: 90%;
+    color: #111;
+}
+
+pre {
+    background: #f8f8f8;
+    border: 1px solid #ccc;
+    padding: 0.6em;
+    overflow: auto;
+}
+
+.sidebar,
+.sphinxsidebar {
+    font-family: Georgia, "Times New Roman", Times, serif;
+}
+
+.sphinxsidebar a {
+    color: #000080;
+}
+
+/* Hide elements per user request */
+.star-badge {
+    display: none;
+}
+
+/* Hide the main content h1 ("scrap" on the right), keep sidebar h1 on the left */
+.document > h1:first-of-type {
+    display: none;
+}
+
+/* Banner — larger */
+.banner {
+    text-align: center;
+    margin: 1em 0;
+}
+.banner img {
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    height: auto;
+}
+
+/* Footer at bottom */
+.doc-footer {
+    border-top: 1px solid #000;
+    margin-top: 4em;
+    padding-top: 1em;
+    font-size: 85%;
+    color: #444;
+    text-align: center;
+}
